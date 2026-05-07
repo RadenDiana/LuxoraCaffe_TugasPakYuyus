@@ -58,6 +58,7 @@
             66% { transform: translate(-25px, 18px) scale(0.96); }
         }
 
+        
         #navbar {
             position: fixed; top:0; left:0; right:0; z-index:100;
             backdrop-filter: blur(22px) saturate(180%);
