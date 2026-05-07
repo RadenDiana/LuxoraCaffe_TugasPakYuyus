@@ -1,0 +1,161 @@
+
+-- LAVENZA — Coffee & Pastry
+
+-- 1. Buat Database
+CREATE DATABASE IF NOT EXISTS lavenza_db;
+USE lavenza_db;
+
+-- ============================================
+-- 2. Tabel Users (Pengguna)
+-- ============================================
+CREATE TABLE IF NOT EXISTS users (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    name        VARCHAR(100)    NOT NULL,
+    email       VARCHAR(150)    NOT NULL UNIQUE,
+    password    VARCHAR(255)    NOT NULL,
+    role        ENUM('admin', 'user') NOT NULL DEFAULT 'user',
+    created_at  TIMESTAMP       DEFAULT CURRENT_TIMESTAMP,
+    
+    INDEX idx_email (email),
+    INDEX idx_role (role)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- 3. Tabel Products (Produk/Menu)
+-- ============================================
+CREATE TABLE IF NOT EXISTS products (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    nama_produk     VARCHAR(150)    NOT NULL,
+    kategori        VARCHAR(50)     NOT NULL,
+    harga           DECIMAL(12, 2)  NOT NULL DEFAULT 0.00,
+    stok            INT             NOT NULL DEFAULT 0,
+    foto            TEXT,
+    deskripsi       TEXT,
+    created_at      TIMESTAMP       DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP       DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    INDEX idx_kategori (kategori),
+    INDEX idx_harga (harga),
+    INDEX idx_stok (stok)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- 4. Tabel Orders (Pesanan)
+-- ============================================
+CREATE TABLE IF NOT EXISTS orders (
+    id              INT AUTO_INCREMENT PRIMARY KEY,
+    user_id         INT             NOT NULL,
+    product_id      INT             NOT NULL,
+    jumlah          INT             NOT NULL DEFAULT 1,
+    total_harga     DECIMAL(12, 2)  NOT NULL DEFAULT 0.00,
+    status          ENUM('menunggu', 'diproses', 'dikirim', 'selesai', 'dibatalkan') 
+                                    NOT NULL DEFAULT 'menunggu',
+    created_at      TIMESTAMP       DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMP       DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    
+    INDEX idx_user_id (user_id),
+    INDEX idx_product_id (product_id),
+    INDEX idx_status (status),
+    INDEX idx_created (created_at),
+    
+    -- Foreign Key ke tabel users
+    CONSTRAINT fk_orders_user 
+        FOREIGN KEY (user_id) REFERENCES users(id) 
+        ON DELETE CASCADE ON UPDATE CASCADE,
+    
+    -- Foreign Key ke tabel products
+    CONSTRAINT fk_orders_product 
+        FOREIGN KEY (product_id) REFERENCES products(id) 
+        ON DELETE RESTRICT ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================
+-- 5. Insert Data User Demo
+-- ============================================
+-- Password: admin123 → hash MD5 (sesuai kode JS yang pakai md5)
+-- Password: budi123 → hash MD5
+INSERT INTO users (name, email, password, role) VALUES
+('Administrator', 'admin@luxora.com', '0192023a7bbd73250516f069df18b500', 'admin'),
+('Budi Santoso', 'budi@email.com', 'a3733e10e2bc3e2969f7e74c1c2a4ab0', 'user');
+
+-- ============================================
+-- 6. Insert Data Produk Demo
+-- ============================================
+INSERT INTO products (nama_produk, kategori, harga, stok, foto, deskripsi) VALUES
+(
+    'Caramel Macchiato',
+    'Kopi',
+    38000.00,
+    50,
+    'https://picsum.photos/seed/caramel-macchiato/600/750',
+    'Espresso dengan vanilla syrup dan steamed milk, topped dengan caramel drizzle. Manis, creamy, dan aroma karamel yang menggoda.'
+),
+(
+    'Matcha Lavender Latte',
+    'Non-Kopi',
+    42000.00,
+    35,
+    'https://picsum.photos/seed/matcha-lavender/600/750',
+    'Premium matcha Jepang dengan susu segar dan essential oil lavender. Floral, calming, dan Instagram-worthy.'
+),
+(
+    'Croissant Butter',
+    'Pastry',
+    28000.00,
+    20,
+    'https://picsum.photos/seed/croissant-butter/600/750',
+    'Croissant klasik French dengan 72 lapisan butter puff. Renyah di luar, lembut dan berlapis di dalam.'
+),
+(
+    'Strawberry Shortcake',
+    'Dessert',
+    52000.00,
+    15,
+    'https://picsum.photos/seed/strawberry-cake/600/750',
+    'Triple layer sponge cake dengan whipped cream dan fresh strawberry. Light, fluffy, dan tidak terlalu manis.'
+),
+(
+    'Iced Americano',
+    'Kopi',
+    25000.00,
+    99,
+    'https://picsum.photos/seed/iced-americano/600/750',
+    'Double shot espresso over ice. Bold, clean, dan no-nonsense buat yang butuh kafein murni.'
+),
+(
+    'Taro Milk Tea',
+    'Non-Kopi',
+    35000.00,
+    40,
+    'https://picsum.photos/seed/taro-milktea/600/750',
+    'Fresh taro blended dengan premium milk dan boba mutiara. Creamy purple goodness yang addictive.'
+),
+(
+    'Cinnamon Roll',
+    'Pastry',
+    32000.00,
+    18,
+    'https://picsum.photos/seed/cinnamon-roll/600/750',
+    'Warm cinnamon roll dengan cream cheese frosting. Soft, gooey, dan aroma kayu manis yang memanjakan.'
+),
+(
+    'Tiramisu Cup',
+    'Dessert',
+    45000.00,
+    12,
+    'https://picsum.photos/seed/tiramisu-cup/600/750',
+    'Classic Italian tiramisu dalam cup, layered dengan mascarpone dan ladyfinger yang direndam espresso.'
+);
+
+-- ============================================
+-- 7. Insert Data Pesanan Demo (Opsional)
+-- ============================================
+INSERT INTO orders (user_id, product_id, jumlah, total_harga, status) VALUES
+(2, 1, 2, 76000.00, 'selesai'),
+(2, 4, 1, 52000.00, 'dikirim'),
+(2, 5, 3, 75000.00, 'diproses'),
+(2, 2, 1, 42000.00, 'menunggu');
+
+-- ============================================
+-- SELESAI
+-- ============================================
